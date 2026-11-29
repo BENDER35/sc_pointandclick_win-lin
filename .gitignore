@@ -19,5 +19,6 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
-# Temporales de CI
+# Temporales de CI y artefactos de release
 .mirror-tmp/
+dist/
