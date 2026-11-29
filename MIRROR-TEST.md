@@ -30,3 +30,7 @@ export GH_TOKEN GL_TOKEN
 El script imprime el SHA de `main` en ambos remotos y termina con `OK: el espejo está sincronizado` si coinciden.
 
 > `tools/mirror.sh` nunca fuerza un push: si las dos ramas divergen, falla con código 3 y pide resolución manual.
+
+## Propagación GitLab -> GitHub (segunda comprobación)
+
+Commit creado solo en GitLab para verificar el empuje inverso con `GH_PAT` ya mapeado.
