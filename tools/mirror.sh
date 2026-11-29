@@ -48,9 +48,13 @@ git -C "$REPO" remote add source "$SOURCE_URL"
 git -C "$REPO" remote add target "$TARGET_URL"
 
 if ! git "${AUTH[@]}" -C "$REPO" fetch -q --no-tags source "+refs/heads/${BRANCH}:refs/remotes/source/${BRANCH}" 2>"$TMP/err"; then
-  redact < "$TMP/err" >&2
-  echo "No se pudo leer la rama '$BRANCH' del origen" >&2
-  exit 1
+  # GitLab CI puede hacer checkout en HEAD desacoplado (sin refs/heads/main local).
+  if ! git "${AUTH[@]}" -C "$REPO" fetch -q --no-tags source "+HEAD:refs/remotes/source/${BRANCH}" 2>"$TMP/err2"; then
+    redact < "$TMP/err" >&2
+    redact < "$TMP/err2" >&2
+    echo "No se pudo leer la rama '$BRANCH' del origen" >&2
+    exit 1
+  fi
 fi
 
 HAS_TARGET=0
