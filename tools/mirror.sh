@@ -25,10 +25,14 @@ command -v git >/dev/null 2>&1 || { echo "git no encontrado" >&2; exit 1; }
 # Opciones de autenticación por host (vacías si no hay token para ese host).
 AUTH=()
 if [[ -n "${GH_TOKEN:-}" ]]; then
-  AUTH+=(-c "http.https://github.com/.extraheader=AUTHORIZATION: bearer ${GH_TOKEN}")
+  # GitHub acepta PAT/OAuth como Basic con usuario 'x-access-token'.
+  GH_BASIC="$(printf 'x-access-token:%s' "${GH_TOKEN}" | base64 | tr -d '\n')"
+  AUTH+=(-c "http.https://github.com/.extraheader=Authorization: Basic ${GH_BASIC}")
 fi
 if [[ -n "${GL_TOKEN:-}" ]]; then
-  AUTH+=(-c "http.https://gitlab.com/.extraheader=Authorization: Bearer ${GL_TOKEN}")
+  # GitLab acepta tokens de proyecto/OAuth como Basic con usuario 'oauth2'.
+  GL_BASIC="$(printf 'oauth2:%s' "${GL_TOKEN}" | base64 | tr -d '\n')"
+  AUTH+=(-c "http.https://gitlab.com/.extraheader=Authorization: Basic ${GL_BASIC}")
 fi
 
 # Redacta cualquier credencial que pueda aparecer en un mensaje de git.

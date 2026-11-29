@@ -10,9 +10,11 @@ GL_PROJECT="${GL_PROJECT:-BENDER_5000/sc_pointandclick_win-lin}"
 [[ -n "${GH_TOKEN:-}" ]] || { echo "Falta GH_TOKEN" >&2; exit 2; }
 [[ -n "${GL_TOKEN:-}" ]] || { echo "Falta GL_TOKEN" >&2; exit 2; }
 
-gh_sha="$(git -c "http.https://github.com/.extraheader=AUTHORIZATION: bearer ${GH_TOKEN}" \
+GH_BASIC="$(printf 'x-access-token:%s' "${GH_TOKEN}" | base64 | tr -d '\n')"
+gh_sha="$(git -c "http.https://github.com/.extraheader=Authorization: Basic ${GH_BASIC}" \
   ls-remote "https://github.com/${GH_REPO}.git" "refs/heads/${BRANCH}" | awk '{print $1}')"
-gl_sha="$(git -c "http.https://gitlab.com/.extraheader=Authorization: Bearer ${GL_TOKEN}" \
+GL_BASIC="$(printf 'oauth2:%s' "${GL_TOKEN}" | base64 | tr -d '\n')"
+gl_sha="$(git -c "http.https://gitlab.com/.extraheader=Authorization: Basic ${GL_BASIC}" \
   ls-remote "https://gitlab.com/${GL_PROJECT}.git" "refs/heads/${BRANCH}" | awk '{print $1}')"
 
 echo "GitHub  $GH_REPO  $BRANCH  ${gh_sha:-(sin rama)}"
