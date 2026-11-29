@@ -1,0 +1,26 @@
+name: Espejo GitHub -> GitLab
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mirror:
+    if: github.repository == 'BENDER35/sc_pointandclick_win-lin'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout completo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Sincronizar a GitLab
+        env:
+          GL_TOKEN: ${{ secrets.GL_PAT }}
+          SOURCE_URL: file://${{ github.workspace }}
+          TARGET_URL: https://gitlab.com/BENDER_5000/sc_pointandclick_win-lin.git
+        run: bash tools/mirror.sh "$SOURCE_URL" "$TARGET_URL" main

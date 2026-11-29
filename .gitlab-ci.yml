@@ -1,0 +1,14 @@
+stages:
+  - mirror
+
+mirror-to-github:
+  stage: mirror
+  image: alpine:3.20
+  variables:
+    GIT_DEPTH: "0"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main" && $CI_PROJECT_PATH == "BENDER_5000/sc_pointandclick_win-lin"'
+  before_script:
+    - apk add --no-cache bash git
+  script:
+    - bash tools/mirror.sh "file://$CI_PROJECT_DIR" "https://github.com/BENDER35/sc_pointandclick_win-lin.git" main

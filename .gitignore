@@ -1,0 +1,23 @@
+# Descargas y resultados de pruebas
+.cache/
+*.zip
+*.exe
+*.msi
+*.deb
+*.rpm
+*.AppImage
+downloads/
+
+# Python / PowerShell / editores
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+*.swp
+
+# SO
+.DS_Store
+Thumbs.db
+
+# Temporales de CI
+.mirror-tmp/
