@@ -1,26 +1,36 @@
-name: Espejo GitHub -> GitLab
+name: Mirror GitHub -> GitLab
 
 on:
   push:
-    branches: [main]
+    branches: ['**']
+    tags: ['**']
+  schedule:
+    - cron: '23 */6 * * *'
   workflow_dispatch:
+
+concurrency:
+  group: mirror-to-gitlab-${{ github.repository }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
 
 jobs:
   mirror:
-    if: github.repository == 'BENDER35/sc_pointandclick_win-lin'
+    name: GitHub -> GitLab (sin force)
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout completo
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-
-      - name: Sincronizar a GitLab
+      - name: Empujar ramas y etiquetas a GitLab
         env:
-          GL_TOKEN: ${{ secrets.GL_PAT }}
-          SOURCE_URL: file://${{ github.workspace }}
-          TARGET_URL: https://gitlab.com/BENDER_5000/sc_pointandclick_win-lin.git
-        run: bash tools/mirror.sh "$SOURCE_URL" "$TARGET_URL" main
+          GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+          GITLAB_MIRROR_TOKEN: ${{ secrets.GITLAB_MIRROR_TOKEN }}
+          GL_TOKEN: ${{ secrets.GL_TOKEN }}
+        run: |
+          if [ -z "${GITLAB_TOKEN:-}${GITLAB_MIRROR_TOKEN:-}${GL_TOKEN:-}" ]; then
+            echo "::warning::Falta GITLAB_TOKEN/GITLAB_MIRROR_TOKEN en Secrets: espejo omitido (configuralo, ver PLATAFORMAS.md)"
+            exit 0
+          fi
+          bash scripts/mirror.sh --to gitlab
